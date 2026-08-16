@@ -2,147 +2,101 @@
 
 **NYSI** is an experimental AI system built progressively from the ground up for educational and research purposes.
 
-The objective of NYSI is to construct a transparent, fully understood language model and AI system layer by layer — starting from raw text processing and tensor mathematics up to an autonomous coding intelligence engine.
+The objective of NYSI is to construct a transparent, fully understood language model and AI system layer by layer — starting from raw text processing and tensor mathematics up to an autonomous coding intelligence engine, pretraining pipeline, research-grade training infrastructure, alignment subsystem, production inference runtime, local intelligent AI runtime, dense semantic vector embeddings, multi-agent orchestration engine, speculative decoding, distributed parallel agent execution, architectural audit benchmarks, FlashAttention online softmax, Sparse Mixture-of-Experts (MoE), Paged KV Cache memory paging, advanced training stability, Selective State Space Models (Mamba/RWKV), INT8/INT4 Quantized MoE expert packing, Hybrid Transformer-SSM iterative RLAIF self-improvement, and empirical model training & capability validation.
+
+> **Scientific Integrity Statement**: NYSI is designed as an educational, first-principles research framework to understand the internal mechanics of Transformer architectures, state space models, vector embeddings, multi-agent team orchestration, and speculative sampling. While the underlying mathematics, backpropagation, state machines, and data pipelines are engineered with strict mechanical correctness and test coverage, small-scale models trained on CPU corpora do NOT possess human-level intelligence or ChatGPT-equivalent capabilities. Engineering correctness is clearly distinguished from model capability.
 
 ---
 
 ## 🗺️ Long-Term Development Roadmap
 
-NYSI is being developed incrementally across 7 core architectural phases:
+NYSI is being developed incrementally across 21 core architectural phases:
 
 1. **Tokenizer** *(Completed)*: Custom Byte-Level BPE subword text tokenization engine built from scratch.
 2. **Neural Network Fundamentals** *(Completed)*: Core tensor operations, layer abstractions, manual backpropagation, and optimizer from scratch.
-3. **Transformer Language Model** *(Completed Phase 3)*:
-   - **3.1 Token Embeddings** *(Completed)*: Continuous dense vector embedding lookup table.
-   - **3.2 Positional Encodings** *(Completed)*: Sinusoidal and learned positional encoding layers.
-   - **3.3 Scaled Dot-Product Self-Attention** *(Completed)*: Single-head self-attention with Q/K/V projections and causal masking.
-   - **3.4 Multi-Head Self-Attention** *(Completed)*: Multi-head attention mechanism with linear projections, head splitting & concatenation, and output projection.
-   - **3.5 Layer Normalization** *(Completed)*: Token-wise LayerNorm with learnable scale ($\gamma$) and shift ($\beta$) parameters and closed-form manual backpropagation.
-   - **3.6 Position-wise Feed-Forward Network** *(Completed)*: $\text{Linear}_1 \to \text{GELU} \to \text{Linear}_2$ expansion network with $4 \times d_{\text{model}}$ hidden dimension.
-   - **3.7 Pre-LayerNorm Transformer Block** *(Completed)*: Unified Transformer block composing LayerNorm, Multi-Head Attention, and FFN with dual residual connections.
-   - **3.8 Transformer Stack & Language Model Head** *(Completed)*: Full Transformer language model composing $L$ blocks, Final LayerNorm, and Vocabulary Projection Head ($X \to \text{Logits} \in \mathbb{R}^{B \times N \times V}$).
-4. **Training Pipeline** *(Next Phase)*: Loss functions, CrossEntropyLoss next-token targets, learning rate schedulers, Adam/AdamW optimizers, distributed data loading, and training loop orchestration.
-5. **Custom Inference Engine**: KV-caching, sampling algorithms (top-k, top-p, temperature), and optimized generation loops.
-6. **Codebase Intelligence**: AST parsing, repository indexing, and context retrieval.
-7. **Autonomous Coding Agent**: Tool execution, reasoning loop, and self-correcting agentic workflows.
+3. **Transformer Language Model** *(Completed)*: Token embeddings, positional encodings, scaled dot-product self-attention, multi-head attention, LayerNorm, position-wise GELU FFN, Pre-LN blocks, and vocabulary projection head.
+4. **Training Pipeline** *(Completed)*: AdamW optimizer, decoupled weight decay, Warmup + Cosine Decay scheduler, causal LM dataset loader, global gradient clipping, validation evaluation, and checkpoint save/load.
+5. **Custom Inference Engine** *(Completed)*: Autoregressive text generation, greedy decoding, temperature sampling, top-k, top-p/nucleus sampling, repetition penalty, per-layer KV-caching, and cached vs uncached equivalence.
+6. **Codebase Intelligence & Context Processing** *(Completed)*: Recursive repository scanning, AST symbol extraction, structure-aware chunking, hybrid TF-IDF vector matrix computation, and context windowing.
+7. **Autonomous Coding Agent** *(Completed)*: Explicit state machine, path sandboxing, tool execution engine, structured planner, unified diff patch engine, test verification & stack trace failure analysis, and autonomous self-correction loop.
+8. **Pretraining & Model Scaling** *(Completed)*: Corpus cleaner, sharded token dataset, dataset persistence, training metrics, numerical perplexity evaluation, deterministic checkpoint resumption, optional weight tying, and scaling benchmark.
+9. **Large-Scale Data & Model Training Infrastructure** *(Completed)*: Streaming corpus reader, dataset manifests, SHA-256 deduplication, quality filtering, token packing, weighted dataset sampling, micro-batch gradient accumulation, and FLOPs estimator.
+10. **Instruction Tuning & Alignment** *(Completed)*: Instruction/response dataset representation, formatting, special alignment tokens (`<SYSTEM>`, `<USER>`, `<ASSISTANT>`), response-only loss masking, `MaskedCrossEntropyLoss`, SFT training engine, preference dataset, DPO engine with frozen reference model, analytical DPO loss & gradient computation, and alignment evaluation.
+11. **Production Inference, Chat & Model Serving** *(Completed)*: Production autoregressive text generator, KV-cache abstraction, context window management, conversational chat engine, interactive CLI, model inspection, safe loader, and objective generation quality metrics.
+12. **Intelligent Runtime, RAG, Tool-Augmented AI & Production Serving** *(Completed)*: INT8/INT4 symmetric quantization, Lexical TF-IDF document chunking and vector retrieval, secure tool/function calling, structured JSON output parser, persistent local memory, zero-dependency HTTP REST & SSE streaming server, and native SIMD kernels with NumPy fallback.
+13. **Semantic Intelligence, Agent Orchestration & Speculative Decoding** *(Completed)*: Dense semantic embedding system, sequence pooling, vector index, Hybrid RAG, Multi-Agent Orchestration Engine, speculative decoding, and extended REST API endpoints.
+14. **Distributed Runtime, Long-Context Intelligence & Parallel Agent Graphs** *(Completed)*: Zero-dependency TCP process message bus, pure NumPy collective communication operators, 1D Megatron-LM style Tensor Parallelism, Pipeline Parallelism, dynamic context compression, tiered hierarchical memory, and parallel agent task graph runner.
+15. **Architecture Validation, Experimental Model Improvement & Research Benchmarking** *(Completed)*: Architecture auditor, Transformer correctness verifier, RoPE, RMSNorm, SwiGLU FFN, controlled ablation matrix, and reproducibility framework.
+16. **Efficient Attention & Reasoning Research Infrastructure** *(Completed)*: Grouped-Query Attention (GQA), Multi-Query Attention (MQA), Generalized KV Cache, FlashAttention-style blockwise online softmax attention, Native C++ accelerated attention engine, synthetic reasoning generator, data quality filter, and reasoning evaluator.
+17. **Sparse MoE, Paged KV Cache & Alignment Research Infrastructure** *(Completed)*: Sparse Mixture-of-Experts (`MoEConfig`, `Expert`, `TopKRouter`, `SparseMoELayer`), load balancing loss, Paged KV Cache (`KVPagePool`, `BlockTable`, `PagedKVCache`), Copy-On-Write prefix sharing (`fork()`, `release()`), Reward Model, Preference Dataset, DPO, PPO, and GAE.
+18. **Advanced Training, Sparse Scaling & Alignment Research** *(Completed)*: MoE Training & Router Z-Loss ($\mathcal{L}_z$), `ExpertCapacityManager`, `MoEDiagnostics`, `AdamW`, `LionRef`, `CosineWithWarmup`, `TrainingStabilityMonitor`, global gradient clipping, `TrainingCheckpoint` exact equivalence verification, `CurriculumScheduler`, `PrecisionEvaluator`, `ModelScalingFramework`, `AlignmentEvaluatorExtended`, `ExperimentRegistry`, `StatisticalAnalyzer`, and 405 passing unit tests.
+19. **Selective SSM, Quantized MoE & RLAIF Infrastructure** *(Completed)*: Discrete SSM ($x_t = \bar{A} x_{t-1} + \bar{B} u_t$), Mamba-inspired `SelectiveStateSpace`, educational $O(N)$ linear-time `RWKVInspiredRecurrence`, `SSMCorrectnessVerifier`, `SSMAttentionBenchmark`, Symmetric INT8/INT4 quantization (`SymmetricQuantizer`, `QuantizedTensor`), `QuantizedMoE`, `AIFeedbackGenerator`, `RLAIFPreferenceGenerator`, `RLAIFQualityFilter`, `RLAIFBenchmark`, and 413 passing unit tests.
+20. **Hybrid Transformer–SSM, Quantized MoE & Iterative RLAIF Research Infrastructure** *(Completed)*: `HybridConfig`, `MergeGate` (`residual`, `weighted`, `learned_gate`), `HybridBlock`, `HybridStack`, `HybridCorrectnessVerifier`, `HybridBenchmark`, `ExpertPacker`, `HybridMoE`, `HybridMoEMemoryAnalyzer`, `SelfPlayGenerator`, `FeedbackCyclePipeline`, `SelfImprovementManager`, `RLAIFIterationBenchmark`, and 422 passing unit tests.
+21. **Actual Model Training & Capability Validation** *(Completed)*:
+    - **21A & 21B Dataset Pipeline & Pretraining**: `DatasetPipeline` (Ingestion $\to$ Clean $\to$ SHA-256 Dedup $\to$ Quality Filter $\to$ Tokenize Split) and `PretrainingLoop` (Autoregressive cross-entropy loss, backprop, AdamW update, gradient norm clipping).
+    - **21C & 21D Gradient Verification & Overfitting Harness**: `GradientChecker` (Analytical vs Central Finite-Difference numerical gradients $g_{\text{numerical}} = \frac{\mathcal{L}(W+\epsilon) - \mathcal{L}(W-\epsilon)}{2\epsilon}$) and `OverfittingTestHarness` (Loss reduction to $0.0000$ / $100\%$ reduction).
+    - **21E & 21F Real LM Benchmark & Experiments A-D**: `LanguageModelingBenchmark` (Transformer vs SSM vs Hybrid vs Hybrid-MoE) and `Phase21Experiments` (Experiments A, B, C, and D), CLI suite (`python -m nysi.phase21 demo`), and **428 / 428 passing unit tests**.
 
 ---
 
-## 🧠 Phase 3.8 — Transformer Stack & Language Model Head
+## ⚡ Phase 21 Architecture & Subsystems
 
-### Architectural Flow
 ```
-                Token IDs [B, N]
-                       │
-                       ▼
-             Token Embedding [B, N, D]
-                       │
-                       ▼
-      Sinusoidal Positional Encoding [B, N, D]
-                       │
-                       ▼
-            Transformer Block 1 [B, N, D]
-                       │
-                       ▼
-            Transformer Block 2 [B, N, D]
-                       │
-                       ▼
-                     ...
-                       │
-                       ▼
-            Transformer Block L [B, N, D]
-                       │
-                       ▼
-             Final LayerNorm [B, N, D]
-                       │
-                       ▼
-         Vocabulary Projection Head [B, N, V]
-                       │
-                       ▼
-             Logits Tensor [B, N, V]
+                       NYSI PHASE 21
+                            │
+          ┌─────────────────┼─────────────────┐
+          │                 │                 │
+     Dataset Pipeline    Pretraining       Gradient Checker
+     Raw -> Clean ->     Loop (Loss &      Analytical vs
+     Dedup -> Split      AdamW Update)     Finite-Difference
+          │                 │                 │
+     Overfitting Test    Real LM           Experimental
+     Harness (0.0000     Benchmark         Matrix (A - D)
+     Loss Verification)  (PPL & Tok/s)     
+          │                 │                 │
+          └─────────────────┼─────────────────┘
+                            │
+                            ▼
+                 Master Research Benchmark
 ```
 
-### Mathematical Formulation
-For discrete integer token IDs $X_{\text{tokens}} \in \mathbb{Z}^{B \times N}$ and vocabulary size $V$, model dimension $D$, and $L$ blocks:
+### Mathematical Formulations
 
-1. **Token Lookup**: $E = \text{Embedding}(X_{\text{tokens}}) \in \mathbb{R}^{B \times N \times D}$
-2. **Positional Encoding**: $P = E + \text{PE} \in \mathbb{R}^{B \times N \times D}$
-3. **Transformer Stack Forward Pass**:
-   $$X_0 = P$$
-   $$X_l = \text{TransformerBlock}_l(X_{l-1}) \quad (l = 1 \dots L)$$
-   $$H = \text{FinalLayerNorm}(X_L) \in \mathbb{R}^{B \times N \times D}$$
-4. **Language Model Head Projection**:
-   $$\text{Logits} = H W_{\text{vocab}} + b_{\text{vocab}} \in \mathbb{R}^{B \times N \times V} \quad \text{where } W_{\text{vocab}} \in \mathbb{R}^{D \times V}, \; b_{\text{vocab}} \in \mathbb{R}^V$$
+- **Categorical Cross-Entropy Loss & Logit Gradients**:
+  $$\mathcal{L}_{\text{CE}} = -\frac{1}{N} \sum_{i=1}^N \log P_{i, y_i}, \quad \frac{\partial \mathcal{L}}{\partial z_i} = \frac{P_i - y_i}{N}$$
+- **Central Finite-Difference Numerical Gradient**:
+  $$g_{\text{numerical}} = \frac{\mathcal{L}(W + \epsilon) - \mathcal{L}(W - \epsilon)}{2\epsilon}, \quad \epsilon = 10^{-5}$$
+- **Relative Error Metric**:
+  $$\text{Relative Error} = \frac{\|g_{\text{analytical}} - g_{\text{numerical}}\|_2}{\|g_{\text{analytical}}\|_2 + \|g_{\text{numerical}}\|_2 + 10^{-12}}$$
 
-### Exact Parameter Count Formula
-$$N_{\text{total}} = V \cdot D + L \cdot (12 D^2 + 13 D) + 2 D + (D \cdot V + V)$$
+### CLI Usage & Examples
 
-For $V = 300, D = 16, L = 2, d_{\text{ff}} = 64$:
-$$N_{\text{total}} = 300(16) + 2[12(256) + 13(16)] + 2(16) + [16(300) + 300] = 16,492 \text{ scalar parameters}$$
-
-### Complete Backpropagation Chain
-$$\frac{\partial L}{\partial \text{Logits}} \xrightarrow{\text{LMHead}} \frac{\partial L}{\partial H} \xrightarrow{\text{FinalLN}} \frac{\partial L}{\partial X_L} \xrightarrow{\text{Block}_L \dots \text{Block}_1} \frac{\partial L}{\partial P} \xrightarrow{\text{PE (identity)}} \frac{\partial L}{\partial E} \xrightarrow{\text{Embedding}} \text{Accumulate } W_{\text{emb}}.\text{grad}$$
-
----
-
-## 🧩 Phase 3.7 — Pre-LayerNorm Transformer Block
-
-### Mathematical Formulation
-$$X_1 = X + \text{MHA}(\text{LN}_1(X)), \quad Y = X_1 + \text{FFN}(\text{LN}_2(X_1))$$
-
----
-
-## ⚡ Phase 3.6 — Position-wise Feed-Forward Network (FFN)
-
-### Mathematical Formulation
-$$\text{FFN}(X) = \text{GELU}(X W_1 + b_1) W_2 + b_2$$
-
----
-
-## ⚖️ Phase 3.5 — Layer Normalization (LayerNorm)
-
-### Mathematical Formulation
-$$Y_i = \gamma \odot \left(\frac{X_i - \mu_i}{\sqrt{\sigma_i^2 + \epsilon}}\right) + \beta$$
-
----
-
-## 🐙 Phase 3.4 — Multi-Head Self-Attention
-
-### Mathematical Formulation
-$$\text{MHA}(X) = \text{Concat}(\text{head}_1, \dots, \text{head}_h) W_O + b_O$$
-
----
-
-## ⚡ Phase 3.3 — Scaled Dot-Product Self-Attention
-
-### Mathematical Formulation
-$$\text{Attention}(Q, K, V) = \text{Softmax}\left(\frac{Q K^T}{\sqrt{d_k}} + M\right) V$$
-
----
-
-## 📍 Phase 3.2 — Positional Encodings
-
-### Mathematical Formulation
-$$PE_{(pos, 2i)} = \sin\left(\frac{pos}{10000^{2i / D}}\right), \quad PE_{(pos, 2i+1)} = \cos\left(\frac{pos}{10000^{2i / D}}\right)$$
-
----
-
-## 💎 Phase 3.1 — Token Embeddings
-
-### Mathematical Formulation
-$$\mathbf{E} \in \mathbb{R}^{V \times D}, \quad Y[j] = \mathbf{E}[X[j]] \in \mathbb{R}^D$$
-
----
-
-## 🧠 Phase 2 — Neural Network Fundamentals
-
-### Running Demonstrations & Tests
 ```bash
-# Run XOR, Attention, LayerNorm, FFN, Transformer Block, and Language Model demonstrations
-python -m nysi.nn
+# Run End-to-End Phase 21 Demonstration
+python -m nysi.phase21 demo
 
-# Run full test suite across all phases
-python -m unittest discover -s tests
+# Run Overfitting Test Harness
+python -m nysi.phase21 overfit
+
+# Run Analytical vs Finite-Difference Gradient Checker
+python -m nysi.phase21 gradient-check
+
+# Run Experimental Matrix A-D
+python -m nysi.phase21 experiments
+
+# Execute Phase 21 Master Research Benchmark
+python -m nysi.phase21 benchmark
+```
+
+---
+
+## 🧠 Phase 0 — 21 Foundations
+
+### Running Complete Regression Suite
+
+```bash
+# Run complete regression test suite across all 21 phases (428 tests passing)
+$env:PYTHONPATH="src"; python -m unittest discover -s tests
 ```
 
 ---

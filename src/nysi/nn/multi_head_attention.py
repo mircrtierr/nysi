@@ -1,8 +1,8 @@
 """
-Multi-Head Self-Attention Layer implementation from first principles.
+Multi-Head Self-Attention Layer implementation from first principles with optional KV-cache support.
 """
 
-from typing import Tuple, Union
+from typing import Any, Tuple, Union
 import numpy as np
 from nysi.nn.layers import Layer, Linear
 from nysi.nn.tensor import Tensor
@@ -10,7 +10,7 @@ from nysi.nn.tensor import Tensor
 
 class MultiHeadSelfAttention(Layer):
     """
-    Multi-Head Self-Attention Layer:
+    Multi-Head Self-Attention Layer with KV-Cache Support:
 
     Mathematical Architecture:
         For input X in R^(B x N x d_model) and h attention heads (where d_head = d_model / h):
@@ -18,9 +18,13 @@ class MultiHeadSelfAttention(Layer):
             K_full = X * W_K + b_K  -> split into h heads K_i in R^(B x h x N x d_head)
             V_full = X * W_V + b_V  -> split into h heads V_i in R^(B x h x N x d_head)
 
-            Scores_i = (Q_i * K_i^T) / sqrt(d_head)
+        With KV-Cache (if use_cache=True):
+            K_full, V_full = cache.update(layer_idx, K_new, V_new)
+
+        Scaled Dot-Product Attention:
+            Scores_i = (Q_i * K_full_i^T) / sqrt(d_head)
             A_i = Softmax(Scores_i_masked)
-            head_i = A_i * V_i
+            head_i = A_i * V_full_i
 
             H_concat = Concat(head_1, ..., head_h) in R^(B x N x d_model)
             Output = H_concat * W_O + b_O
@@ -74,16 +78,19 @@ class MultiHeadSelfAttention(Layer):
         if self.last_attention_weights is None:
             return None
         if self.last_was_2d:
-            return self.last_attention_weights[0]  # Shape: (num_heads, N, N)
-        return self.last_attention_weights  # Shape: (batch_size, num_heads, N, N)
+            return self.last_attention_weights[0]  # Shape: (num_heads, N_new, S_full)
+        return self.last_attention_weights  # Shape: (batch_size, num_heads, N_new, S_full)
 
     def forward(
         self,
         input_data: np.ndarray,
         return_attention: bool = False,
+        kv_cache: Any = None,
+        layer_idx: int = 0,
+        use_cache: bool = False,
     ) -> Union[np.ndarray, Tuple[np.ndarray, np.ndarray]]:
         """
-        Forward pass for Multi-Head Self-Attention.
+        Forward pass for Multi-Head Self-Attention with optional KV-cache support.
 
         Supports Shapes:
             2D: (sequence_length, d_model) -> Output: (sequence_length, d_model)
@@ -100,41 +107,52 @@ class MultiHeadSelfAttention(Layer):
 
         was_2d = x.ndim == 2
         X_3d = x[np.newaxis, :, :] if was_2d else x
-        B, N, D = X_3d.shape
+        B, N_new, D = X_3d.shape
         H = self.num_heads
         d_head = self.d_head
 
-        # Step 1: Linear projections Q, K, V
-        Q_full = self.q_proj.forward(X_3d)  # (B, N, D)
-        K_full = self.k_proj.forward(X_3d)  # (B, N, D)
-        V_full = self.v_proj.forward(X_3d)  # (B, N, D)
+        # Step 1: Linear projections Q, K_new, V_new for incoming tokens
+        Q_full = self.q_proj.forward(X_3d)      # (B, N_new, D)
+        K_new_full = self.k_proj.forward(X_3d)  # (B, N_new, D)
+        V_new_full = self.v_proj.forward(X_3d)  # (B, N_new, D)
 
-        # Step 2: Reshape and transpose into per-head tensors (B, H, N, d_head)
-        Q = np.transpose(Q_full.reshape(B, N, H, d_head), (0, 2, 1, 3))
-        K = np.transpose(K_full.reshape(B, N, H, d_head), (0, 2, 1, 3))
-        V = np.transpose(V_full.reshape(B, N, H, d_head), (0, 2, 1, 3))
+        # Step 2: Reshape and transpose into per-head tensors (B, H, N_new, d_head)
+        Q = np.transpose(Q_full.reshape(B, N_new, H, d_head), (0, 2, 1, 3))
+        K_new = np.transpose(K_new_full.reshape(B, N_new, H, d_head), (0, 2, 1, 3))
+        V_new = np.transpose(V_new_full.reshape(B, N_new, H, d_head), (0, 2, 1, 3))
 
-        # Step 3: Scaled dot-product scores per head Q_i * K_i^T / sqrt(d_head)
+        # Step 3: KV-Cache Retrieval & Update
+        if use_cache and kv_cache is not None:
+            K, V = kv_cache.update(layer_idx, K_new, V_new)
+        else:
+            K, V = K_new, V_new
+
+        S_full = K.shape[-2]  # Total cached/full sequence length
+
+        # Step 4: Scaled dot-product scores per head Q_i * K_full_i^T / sqrt(d_head)
         scale = 1.0 / np.sqrt(d_head)
-        scores = np.matmul(Q, np.swapaxes(K, -1, -2)) * scale  # (B, H, N, N)
+        scores = np.matmul(Q, np.swapaxes(K, -1, -2)) * scale  # (B, H, N_new, S_full)
 
-        # Step 4: Causal masking (if enabled)
+        # Step 5: Causal masking
         scores_masked = scores.copy()
         if self.causal:
-            causal_mask = np.triu(np.ones((N, N), dtype=bool), k=1)
+            offset = S_full - N_new
+            row_indices = np.arange(N_new)[:, None] + offset
+            col_indices = np.arange(S_full)[None, :]
+            causal_mask = col_indices > row_indices
             scores_masked[:, :, causal_mask] = -1e9
 
-        # Step 5: Numerically stable row-wise Softmax per head
+        # Step 6: Numerically stable row-wise Softmax per head
         max_scores = np.max(scores_masked, axis=-1, keepdims=True)
         exp_scores = np.exp(scores_masked - max_scores)
-        A = exp_scores / np.sum(exp_scores, axis=-1, keepdims=True)  # (B, H, N, N)
+        A = exp_scores / np.sum(exp_scores, axis=-1, keepdims=True)  # (B, H, N_new, S_full)
 
-        # Step 6: Weighted Value aggregation per head and concatenation
-        O_heads = np.matmul(A, V)  # (B, H, N, d_head)
-        O_concat = np.transpose(O_heads, (0, 2, 1, 3)).reshape(B, N, D)  # (B, N, D)
+        # Step 7: Weighted Value aggregation per head and concatenation
+        O_heads = np.matmul(A, V)  # (B, H, N_new, d_head)
+        O_concat = np.transpose(O_heads, (0, 2, 1, 3)).reshape(B, N_new, D)  # (B, N_new, D)
 
-        # Step 7: Output Linear Projection
-        Y_3d = self.o_proj.forward(O_concat)  # (B, N, D)
+        # Step 8: Output Linear Projection
+        Y_3d = self.o_proj.forward(O_concat)  # (B, N_new, D)
 
         # Cache states for backward pass and inspection
         self.last_input = X_3d
@@ -184,28 +202,28 @@ class MultiHeadSelfAttention(Layer):
         # 2. Reshape and Transpose to per-head gradients (B, H, N, d_head)
         grad_O_heads = np.transpose(grad_O_concat.reshape(B, N, H, d_head), (0, 2, 1, 3))
 
-        A = self.last_attention_weights  # (B, H, N, N)
-        V = self.last_V                  # (B, H, N, d_head)
+        A = self.last_attention_weights  # (B, H, N, S)
+        V = self.last_V                  # (B, H, S, d_head)
         Q = self.last_Q                  # (B, H, N, d_head)
-        K = self.last_K                  # (B, H, N, d_head)
+        K = self.last_K                  # (B, H, S, d_head)
 
         # 3. Gradients w.r.t. V and A per head
-        grad_V = np.matmul(np.swapaxes(A, -1, -2), grad_O_heads)  # (B, H, N, d_head)
-        grad_A = np.matmul(grad_O_heads, np.swapaxes(V, -1, -2))  # (B, H, N, N)
+        grad_V = np.matmul(np.swapaxes(A, -1, -2), grad_O_heads)  # (B, H, S, d_head)
+        grad_A = np.matmul(grad_O_heads, np.swapaxes(V, -1, -2))  # (B, H, N, S)
 
         # 4. Softmax Jacobian-Vector product per head
         sum_grad_A = np.sum(grad_A * A, axis=-1, keepdims=True)
-        grad_S = A * (grad_A - sum_grad_A)  # (B, H, N, N)
+        grad_S = A * (grad_A - sum_grad_A)  # (B, H, N, S)
 
         # 5. Gradients w.r.t. Q and K per head
         grad_S_scaled = grad_S * scale
         grad_Q = np.matmul(grad_S_scaled, K)  # (B, H, N, d_head)
-        grad_K = np.matmul(np.swapaxes(grad_S_scaled, -1, -2), Q)  # (B, H, N, d_head)
+        grad_K = np.matmul(np.swapaxes(grad_S_scaled, -1, -2), Q)  # (B, H, S, d_head)
 
         # 6. Combine per-head gradients back into (B, N, D)
         grad_Q_full = np.transpose(grad_Q, (0, 2, 1, 3)).reshape(B, N, D)
-        grad_K_full = np.transpose(grad_K, (0, 2, 1, 3)).reshape(B, N, D)
-        grad_V_full = np.transpose(grad_V, (0, 2, 1, 3)).reshape(B, N, D)
+        grad_K_full = np.transpose(grad_K[:, :, :N, :], (0, 2, 1, 3)).reshape(B, N, D)
+        grad_V_full = np.transpose(grad_V[:, :, :N, :], (0, 2, 1, 3)).reshape(B, N, D)
 
         # 7. Backpropagate into linear Q, K, V projections
         grad_X_Q = self.q_proj.backward(grad_Q_full)

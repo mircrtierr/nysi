@@ -1,0 +1,13 @@
+{
+  "experiment_id": "exp_20260815_203836",
+  "timestamp": "2026-08-15 20:38:37",
+  "model_name": "NYSI_DPO_16d_1l",
+  "parameter_count": 11760,
+  "total_training_tokens": 640,
+  "final_training_loss": 0.6916454175803689,
+  "final_validation_loss": null,
+  "final_perplexity": null,
+  "tokens_per_second": 8518.866797627472,
+  "training_duration_sec": 0.07512736320495605,
+  "checkpoint_path": "C:\\Users\\Admin\\AppData\\Local\\Temp\\tmp7_m_9frv\\dpo_ckpt_latest.pkl"
+}

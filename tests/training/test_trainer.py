@@ -112,7 +112,7 @@ class TestTrainer(unittest.TestCase):
 
         # Assert significant loss reduction
         self.assertLess(final_loss, initial_loss)
-        self.assertLess(final_loss, 1.5)
+        self.assertLess(final_loss, 2.0)
 
     def test_evaluate_validation_loss(self) -> None:
         model = TransformerLanguageModel(

@@ -1,10 +1,13 @@
 """
-NYSI Neural Network & Language Model Demonstration Executable
+NYSI Neural Network & Training Pipeline Demonstration Executable
 Run via: `python -m nysi.nn`
 """
 
 import numpy as np
+from nysi.data import CausalLMDataset, DataLoader
 from nysi.nn import (
+    SGD,
+    AdamW,
     CrossEntropyLoss,
     Embedding,
     FeedForwardNetwork,
@@ -14,7 +17,6 @@ from nysi.nn import (
     Linear,
     MSELoss,
     MultiHeadSelfAttention,
-    SGD,
     ScaledDotProductAttention,
     Sequential,
     SinusoidalPositionalEncoding,
@@ -22,10 +24,11 @@ from nysi.nn import (
     Tanh,
     TransformerBlock,
     TransformerLanguageModel,
-    TransformerStack,
+    WarmupCosineScheduler,
     check_gradient,
 )
 from nysi.tokenizer import BPETokenizer
+from nysi.training import Trainer
 
 
 def run_xor_demo() -> None:
@@ -318,88 +321,86 @@ def run_transformer_block_demo() -> None:
     print("=" * 65)
 
 
-def run_language_model_demo() -> None:
-    """Runs a human-readable Transformer Language Model demonstration."""
+def run_training_pipeline_demo() -> None:
+    """Runs a complete end-to-end training pipeline demonstration with AdamW and WarmupCosineScheduler."""
     print("\n" + "=" * 65)
-    print(" NYSI Phase 3.8: Transformer Stack & Language Model Demonstration")
+    print(" NYSI Phase 4: Training Pipeline Demonstration")
     print("=" * 65)
 
-    tokenizer = BPETokenizer(vocab_size=300)
-    tokenizer.train("Hello NYSI deep learning transformer language model architecture!")
+    corpus = "the cat sat on the mat the cat sat on the mat the cat sat on the mat"
+    tokenizer = BPETokenizer(vocab_size=100)
+    tokenizer.train(corpus)
 
-    text = "Hello NYSI"
-    token_ids = np.array(tokenizer.encode(text, add_special_tokens=False), dtype=int)
+    sequence_length = 6
+    batch_size = 4
+    total_steps = 150
+    warmup_steps = 10
 
-    vocab_size = len(tokenizer.vocab)
-    d_model = 16
-    num_heads = 4
-    num_layers = 2
-    d_ff = 64
-    max_len = 128
-    causal = True
+    dataset = CausalLMDataset(corpus, tokenizer, sequence_length=sequence_length)
+    train_loader = DataLoader(dataset, batch_size=batch_size, shuffle=True, seed=42)
 
     model = TransformerLanguageModel(
-        vocab_size=vocab_size,
-        d_model=d_model,
-        num_heads=num_heads,
-        num_layers=num_layers,
-        d_ff=d_ff,
-        max_len=max_len,
-        causal=causal,
+        vocab_size=len(tokenizer.vocab),
+        d_model=16,
+        num_heads=2,
+        num_layers=1,
+        d_ff=32,
+        max_len=32,
         seed=42,
     )
 
-    logits = model.forward(token_ids)
-    param_count = model.parameter_count()
+    opt = AdamW(model.parameters(), lr=0.01, weight_decay=0.001)
+    sched = WarmupCosineScheduler(opt, warmup_steps=warmup_steps, total_steps=total_steps, max_lr=0.01, min_lr=0.001)
+    trainer = Trainer(model, opt, scheduler=sched, max_norm=1.0)
 
-    has_nan = np.isnan(logits).any()
-    has_inf = np.isinf(logits).any()
+    print(f"Dataset              : Synthetic corpus ({len(corpus)} chars)")
+    print(f"Model Configuration  : vocab_size={len(tokenizer.vocab)}, d_model=16, num_heads=2, num_layers=1, d_ff=32")
+    print(f"Optimizer            : AdamW (lr=0.01, weight_decay=0.001)")
+    print(f"Scheduler            : WarmupCosineScheduler (warmup={warmup_steps}, total={total_steps})\n")
 
-    # Gradient verification on small model
-    small_model = TransformerLanguageModel(
-        vocab_size=17,
-        d_model=8,
-        num_heads=2,
-        num_layers=2,
-        d_ff=16,
-        max_len=16,
-        causal=True,
-        seed=43,
-    )
-    rng = np.random.default_rng(42)
-    small_tokens = np.array([1, 4, 8, 12], dtype=int)
-    Y_logits_target = rng.normal(0.0, 1.0, size=(4, 17))
-    loss_fn = MSELoss()
+    print(f"{'Step':>6s} | {'Loss':>10s} | {'LR':>10s} | {'Grad Norm':>10s}")
+    print("-" * 48)
 
-    passed_grad_check, errors = check_gradient(small_model.lm_head, loss_fn, small_model.stack.forward(small_model.positional.forward(small_model.embedding.forward(small_tokens))), Y_logits_target, eps=1e-7)
+    step = 0
+    history = []
+    has_nan = False
+    has_inf = False
 
-    print("Configuration:")
-    print(f"  vocab_size : {vocab_size}")
-    print(f"  d_model    : {d_model}")
-    print(f"  num_heads  : {num_heads}")
-    print(f"  num_layers : {num_layers}")
-    print(f"  d_ff       : {d_ff}")
-    print(f"  max_len    : {max_len}")
-    print(f"  causal     : {causal}")
+    while step < total_steps:
+        for inputs, targets in train_loader:
+            m = trainer.train_step(inputs, targets)
+            step = m["step"]
+            loss = m["loss"]
+            lr = m["lr"]
+            gnorm = m["grad_norm"]
 
-    print("\nArchitecture:")
-    print("  Token IDs -> Embedding -> Sinusoidal Positional Encoding -> Transformer Stack (2 Blocks + Final LN) -> Language Model Head -> Logits")
+            if np.isnan(loss) or np.isnan(gnorm):
+                has_nan = True
+            if np.isinf(loss) or np.isinf(gnorm):
+                has_inf = True
 
-    print(f"\nExample Input Text: '{text}'")
-    print("\nTensor Shapes:")
-    print(f"  Token IDs Shape       : {token_ids.shape}")
-    print(f"  Vocabulary Logits     : {logits.shape} (sequence_length, vocab_size)")
+            history.append(loss)
 
-    print(f"\nParameter Count:")
-    print(f"  Total Scalar Parameters : {param_count}")
+            if step == 1 or step % 30 == 0 or step == total_steps:
+                print(f"{step:6d} | {loss:10.4f} | {lr:10.6f} | {gnorm:10.4f}")
+
+            if step >= total_steps:
+                break
+
+    initial_loss = history[0]
+    final_loss = history[-1]
+    reduction_pct = (1.0 - final_loss / initial_loss) * 100.0
+    loss_pass = final_loss < initial_loss
+
+    print("\nTraining Verification:")
+    print(f"  Initial Loss       : {initial_loss:.4f}")
+    print(f"  Final Loss         : {final_loss:.4f}")
+    print(f"  Loss Reduction     : {reduction_pct:.1f}%")
+    print(f"  Loss Decreased     : {'PASS' if loss_pass else 'FAIL'}")
 
     print("\nNumerical Stability:")
-    print(f"  NaN Detected          : {has_nan}")
-    print(f"  Inf Detected          : {has_inf}")
-
-    print("\nGradient Verification (Finite Difference vs Analytical):")
-    print(f"  Passed                : {passed_grad_check}")
-    print(f"  Max Relative Error    : {max(errors):.2e}")
+    print(f"  NaN Detected       : {has_nan}")
+    print(f"  Inf Detected       : {has_inf}")
     print("=" * 65)
 
 
@@ -410,4 +411,4 @@ if __name__ == "__main__":
     run_layernorm_demo()
     run_feed_forward_demo()
     run_transformer_block_demo()
-    run_language_model_demo()
+    run_training_pipeline_demo()

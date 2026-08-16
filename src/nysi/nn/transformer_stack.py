@@ -2,6 +2,7 @@
 Transformer Stack implementation containing L Pre-LayerNorm Transformer Blocks and a Final LayerNorm.
 """
 
+from typing import Any
 import numpy as np
 from nysi.nn.layers import Layer
 from nysi.nn.normalization import LayerNorm
@@ -11,22 +12,22 @@ from nysi.nn.transformer import TransformerBlock
 
 class TransformerStack(Layer):
     """
-    Transformer Stack:
+    Transformer Stack with KV-Cache Support:
 
     Architecture Flow:
         Input X_0
            │
            ▼
-    TransformerBlock₁
+    TransformerBlock₁ (layer_idx=0)
            │
            ▼
-    TransformerBlock₂
+    TransformerBlock₂ (layer_idx=1)
            │
            ▼
           ...
            │
            ▼
-    TransformerBlock_L
+    TransformerBlock_L (layer_idx=L-1)
            │
            ▼
      Final LayerNorm
@@ -81,9 +82,14 @@ class TransformerStack(Layer):
 
         self.final_norm = LayerNorm(normalized_shape=d_model)
 
-    def forward(self, input_data: np.ndarray) -> np.ndarray:
+    def forward(
+        self,
+        input_data: np.ndarray,
+        kv_cache: Any = None,
+        use_cache: bool = False,
+    ) -> np.ndarray:
         """
-        Forward pass through L Transformer blocks and Final LayerNorm.
+        Forward pass through L Transformer blocks and Final LayerNorm with optional KV-cache support.
 
         Supports Shapes:
             2D: (sequence_length, d_model) -> Output: (sequence_length, d_model)
@@ -99,8 +105,13 @@ class TransformerStack(Layer):
             )
 
         current_x = x
-        for block in self.blocks:
-            current_x = block.forward(current_x)
+        for l, block in enumerate(self.blocks):
+            current_x = block.forward(
+                current_x,
+                kv_cache=kv_cache,
+                layer_idx=l,
+                use_cache=use_cache,
+            )
 
         h = self.final_norm.forward(current_x)
         return h

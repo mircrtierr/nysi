@@ -10,6 +10,9 @@ from nysi.nn.tensor import Tensor
 class Layer(ABC):
     """Abstract base class for all neural network layers."""
 
+    def __init__(self) -> None:
+        self.training: bool = True
+
     @abstractmethod
     def forward(self, input_data: np.ndarray) -> np.ndarray:
         """Computes layer output for the given input array."""
@@ -29,6 +32,22 @@ class Layer(ABC):
         for param in self.parameters():
             param.zero_grad()
 
+    def train(self, mode: bool = True) -> "Layer":
+        """Sets the module in training or evaluation mode."""
+        self.training = mode
+        for attr in self.__dict__.values():
+            if isinstance(attr, Layer):
+                attr.train(mode)
+            elif isinstance(attr, (list, tuple)):
+                for item in attr:
+                    if isinstance(item, Layer):
+                        item.train(mode)
+        return self
+
+    def eval(self) -> "Layer":
+        """Sets the module in evaluation mode (disables training behaviors like dropout)."""
+        return self.train(False)
+
 
 class Linear(Layer):
     """
@@ -45,6 +64,7 @@ class Linear(Layer):
     """
 
     def __init__(self, in_features: int, out_features: int, seed: int | None = None) -> None:
+        super().__init__()
         self.in_features = in_features
         self.out_features = out_features
 
@@ -59,41 +79,43 @@ class Linear(Layer):
         self.last_input: np.ndarray | None = None
 
     def forward(self, input_data: np.ndarray) -> np.ndarray:
-        """
-        Forward pass: y = xW + b
-        Supports 2D (N, in_features) and 3D (B, N, in_features) inputs.
-        """
-        self.last_input = np.asarray(input_data, dtype=np.float64)
-        return np.matmul(self.last_input, self.weights.data) + self.bias.data
+        x = np.asarray(input_data, dtype=np.float64)
+        if x.shape[-1] != self.in_features:
+            raise ValueError(f"Input final dimension {x.shape[-1]} does not match in_features={self.in_features}")
+        self.last_input = x
+        output = np.matmul(x, self.weights.data) + self.bias.data
+        return output
 
     def backward(self, grad_output: np.ndarray) -> np.ndarray:
-        """
-        Backward pass calculating parameter gradients and input gradient:
-        dL/dW = x^T * grad_output
-        dL/db = sum(grad_output)
-        dL/dx = grad_output * W^T
-        """
         if self.last_input is None:
-            raise RuntimeError("Cannot perform backward pass before forward pass.")
+            raise RuntimeError("Cannot call backward before forward pass.")
+        dy = np.asarray(grad_output, dtype=np.float64)
+        x = self.last_input
 
-        grad_output = np.asarray(grad_output, dtype=np.float64)
+        if dy.ndim == 2:
+            dW = np.matmul(x.T, dy)
+            db = np.sum(dy, axis=0)
+            dx = np.matmul(dy, self.weights.data.T)
+        elif dy.ndim == 3:
+            dW = np.tensordot(x, dy, axes=([0, 1], [0, 1]))
+            db = np.sum(dy, axis=(0, 1))
+            dx = np.matmul(dy, self.weights.data.T)
+        else:
+            raise ValueError(f"Unsupported gradient shape ndim={dy.ndim}")
 
-        # Flatten leading dimensions to 2D for unified matrix operations
-        X_flat = self.last_input.reshape(-1, self.in_features)
-        grad_flat = grad_output.reshape(-1, self.out_features)
+        if self.weights.requires_grad:
+            if self.weights.grad is None:
+                self.weights.grad = dW
+            else:
+                self.weights.grad += dW
 
-        # Accumulate parameter gradients
-        grad_W = np.dot(X_flat.T, grad_flat)
-        grad_b = np.sum(grad_flat, axis=0)
+        if self.bias.requires_grad:
+            if self.bias.grad is None:
+                self.bias.grad = db
+            else:
+                self.bias.grad += db
 
-        if self.weights.grad is not None:
-            self.weights.grad += grad_W
-        if self.bias.grad is not None:
-            self.bias.grad += grad_b
-
-        # Compute gradient with respect to input and reshape to original input shape
-        grad_input_flat = np.dot(grad_flat, self.weights.data.T)
-        return grad_input_flat.reshape(self.last_input.shape)
+        return dx
 
     def parameters(self) -> list[Tensor]:
         return [self.weights, self.bias]

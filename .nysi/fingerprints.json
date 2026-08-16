@@ -1,0 +1,487 @@
+{
+  ".gitignore": {
+    "hash": "1d0de3b4ebac11264afaf1b1e16d253245312733ad74555e853adc7777df1c5c",
+    "size": 641,
+    "mtime": 1786790939.1289656
+  },
+  "pyproject.toml": {
+    "hash": "49e292502e3e275aad32a2958c62ea1063ce2a98396d7b30c7ca6af1fc312c71",
+    "size": 674,
+    "mtime": 1786790935.5347538
+  },
+  "README.MD": {
+    "hash": "8a67cfc7873f939e1fe7b79249c16dc74e4ec910311ef15d861e661f6b186748",
+    "size": 6050,
+    "mtime": 1786795071.3198986
+  },
+  "requirements.txt": {
+    "hash": "ad33586d29a6e50b65bb879a82e07c711ed2faa0f0306040e377163a82a482a8",
+    "size": 105,
+    "mtime": 1786791206.5343246
+  },
+  "src/nysi/cli.py": {
+    "hash": "6c7fd2a71e3ce82f7f8f17da4bb82fadca88cfcbe98d726cadca5d3b85ba2a22",
+    "size": 692,
+    "mtime": 1786790952.9441109
+  },
+  "src/nysi/__init__.py": {
+    "hash": "cf0ad4e953f7455a1cc7bc6bb60de4fbe210a968211552da041eec0962ada25d",
+    "size": 400,
+    "mtime": 1786790949.4652936
+  },
+  "src/nysi/__main__.py": {
+    "hash": "005fd2f4e791d46745473162e69f1daadf6af82ae045dd8dd12bcdc9bb1e5d79",
+    "size": 146,
+    "mtime": 1786790956.2594125
+  },
+  "src/nysi/codebase/chunker.py": {
+    "hash": "a21d18dc416244b291237b855b0f5b961fbba5576ed032a093c39780d719d6dc",
+    "size": 6032,
+    "mtime": 1786795212.0945742
+  },
+  "src/nysi/codebase/context.py": {
+    "hash": "b4e8675f56bed9847aee80b3ca09d00bd890a8b7ac0d25b7e3425ad9f4871085",
+    "size": 2452,
+    "mtime": 1786795227.8837576
+  },
+  "src/nysi/codebase/incremental.py": {
+    "hash": "a978bc9841a3db33f4cdb8b61ffcedb71ca5ff47875d44704a498685fe29ce50",
+    "size": 5145,
+    "mtime": 1786795233.5037363
+  },
+  "src/nysi/codebase/index.py": {
+    "hash": "890af4366cf8ec0f312c67b730ab7f635eac2f099d4fceb1ce091d1fd7138bbc",
+    "size": 8080,
+    "mtime": 1786795217.94585
+  },
+  "src/nysi/codebase/languages.py": {
+    "hash": "d2984ebe2bd9f9f9e1441fb7ee292ad3c8f196ddfccd026e5badc0798a599a3d",
+    "size": 962,
+    "mtime": 1786795193.860176
+  },
+  "src/nysi/codebase/parser.py": {
+    "hash": "a6920127a03bd70051563df5e591ffa7bb2c6ea918c110175f11e7de1a3b2800",
+    "size": 7097,
+    "mtime": 1786795205.601697
+  },
+  "src/nysi/codebase/query.py": {
+    "hash": "440ac20b1331cf34c8b0c64101d1032ddd12052cc2964814866236bbafa903cd",
+    "size": 2241,
+    "mtime": 1786795238.285772
+  },
+  "src/nysi/codebase/repository.py": {
+    "hash": "e28af9e27ace8c848614a247fd5d668f33c9fea3c18f89577dab5ce3b1b6a20c",
+    "size": 4822,
+    "mtime": 1786795199.3041897
+  },
+  "src/nysi/codebase/retriever.py": {
+    "hash": "1ed48c8a836ccd38e2a2d52b73f63a06eb6d555112f6f4d798dc3661520e511f",
+    "size": 3550,
+    "mtime": 1786795223.1581187
+  },
+  "src/nysi/codebase/__init__.py": {
+    "hash": "63ec0c388b1c10b147935b769b439a32c908720141ceab57f86b48717b66d705",
+    "size": 928,
+    "mtime": 1786795242.5908353
+  },
+  "src/nysi/codebase/__main__.py": {
+    "hash": "a1d2dbe4a0eb0273d92ce2ca5f6128bccd15230c4c0b1d9c1cd820e3e93b465f",
+    "size": 8364,
+    "mtime": 1786795248.2372193
+  },
+  "src/nysi/data/dataset.py": {
+    "hash": "89afae9c4813d63d2d989d36f993ec01ad959fe84160c3576c9371ebd1d5c9bd",
+    "size": 2963,
+    "mtime": 1786794731.9060833
+  },
+  "src/nysi/data/__init__.py": {
+    "hash": "5c40822b54e8c3d0a7003827edb01d10da3b0f44c0997ff2c321697907f8b460",
+    "size": 133,
+    "mtime": 1786794728.6311414
+  },
+  "src/nysi/inference/engine.py": {
+    "hash": "dcfb2bfc885e506aa2f2b945306c0b83d0405340a36dbb55e74220986b3d5db2",
+    "size": 5885,
+    "mtime": 1786795011.4322386
+  },
+  "src/nysi/inference/generation.py": {
+    "hash": "7f07c56e2afabd68504cd9971cf36ac529b6dcacf845ed8d96170e2d0761f56f",
+    "size": 2426,
+    "mtime": 1786794938.986368
+  },
+  "src/nysi/inference/kv_cache.py": {
+    "hash": "cea14ff7f21babfe5a984c9a6ab7fd95db0ab6f3c35b8b50515fd00804a73a20",
+    "size": 2343,
+    "mtime": 1786795054.5120742
+  },
+  "src/nysi/inference/sampler.py": {
+    "hash": "155fc075fe19a77523c576bfc0e46be4b90579270c9dab76b35865fb12f55351",
+    "size": 4482,
+    "mtime": 1786794944.7426004
+  },
+  "src/nysi/inference/__init__.py": {
+    "hash": "d0aa9a806d70c534ede6db75013a70fbd0aeaa2c5bc1a7a699694225d2213917",
+    "size": 375,
+    "mtime": 1786795014.2280793
+  },
+  "src/nysi/inference/__main__.py": {
+    "hash": "ed8080314bf6580e034c0fdb94fddfbe340f03e7375129c5d44885851089ef05",
+    "size": 3962,
+    "mtime": 1786795063.2730198
+  },
+  "src/nysi/nn/activations.py": {
+    "hash": "3620499df909a53d683b65ceb66c7c4bcacf782e2574ef94521f4e8a223601fe",
+    "size": 5398,
+    "mtime": 1786794364.1559916
+  },
+  "src/nysi/nn/adamw.py": {
+    "hash": "7767087550729d1caf80048e48c6e83cc0fabe5a7ed79acc31aec97a141d8afe",
+    "size": 3887,
+    "mtime": 1786794715.54832
+  },
+  "src/nysi/nn/attention.py": {
+    "hash": "34396b4e61dcdd5439d0503d6e18962f0b87b1348f4e8efb8f5b1d9948b959ca",
+    "size": 6769,
+    "mtime": 1786793920.8548226
+  },
+  "src/nysi/nn/embeddings.py": {
+    "hash": "abbf45f567daf1830f2613b2bafa2b3627c3f6020325754d048aede1718d4927",
+    "size": 4365,
+    "mtime": 1786791355.0481558
+  },
+  "src/nysi/nn/feed_forward.py": {
+    "hash": "6e0f0701b65114e436201a2bb8ec57d277364b8e0422525922a326df93307e6f",
+    "size": 2887,
+    "mtime": 1786794368.8874762
+  },
+  "src/nysi/nn/grad_check.py": {
+    "hash": "7dcf246cb8bce298e5f43d51944713553a228932719ec767a5bf25bcf20b57fe",
+    "size": 2774,
+    "mtime": 1786793959.6982224
+  },
+  "src/nysi/nn/language_model.py": {
+    "hash": "f0e8672670485513d363489cfe648ba6ffb737d67544ab66ab165aacd5ede480",
+    "size": 5977,
+    "mtime": 1786795004.9531343
+  },
+  "src/nysi/nn/layers.py": {
+    "hash": "dd790a2035f013a8279eb662afbe717f1a2eed05edeb7d813f7f6b2b8f2174f1",
+    "size": 3413,
+    "mtime": 1786793915.119911
+  },
+  "src/nysi/nn/lm_head.py": {
+    "hash": "d4b848a3f087466c0466ee84276411a4715841de125d90dbfd58edeb321a041e",
+    "size": 2311,
+    "mtime": 1786794584.7191312
+  },
+  "src/nysi/nn/losses.py": {
+    "hash": "2407dc263c619b9423eeda50ae99af82d14db01b832dcf7a39249d9f2658e350",
+    "size": 4033,
+    "mtime": 1786794601.8560991
+  },
+  "src/nysi/nn/multi_head_attention.py": {
+    "hash": "6b6a551df48fc5c7da8cea6e467630a1724ef0daa556019854994c00bc957f86",
+    "size": 9759,
+    "mtime": 1786794958.24895
+  },
+  "src/nysi/nn/normalization.py": {
+    "hash": "41753b47dd6f24e2518c8953414ed13556eb659166e1f88b89d7844ec9e3e4fe",
+    "size": 4747,
+    "mtime": 1786794237.8674006
+  },
+  "src/nysi/nn/optimizers.py": {
+    "hash": "1e88e10f3bc5fbcfdd7697d88d750d838f196a5b247a0e2b21739dd9aeac9de6",
+    "size": 751,
+    "mtime": 1786791230.1534767
+  },
+  "src/nysi/nn/positional.py": {
+    "hash": "c58a4cfc609d1f5f0a81aa382fa91d6544725bd4e66770e38372076f802be571",
+    "size": 5414,
+    "mtime": 1786794999.2368593
+  },
+  "src/nysi/nn/schedulers.py": {
+    "hash": "1e3e1c2e93cf3888c82b0f03ae787fa7e53d5f5036bfa4b3c22db06e5349dcfb",
+    "size": 3468,
+    "mtime": 1786794720.6305118
+  },
+  "src/nysi/nn/sequential.py": {
+    "hash": "2c2c686add2827f97a4b8141a0695729cdc5b6517386226cea16bea494db0ad7",
+    "size": 1356,
+    "mtime": 1786793816.9587066
+  },
+  "src/nysi/nn/tensor.py": {
+    "hash": "bb416e77da65dabb4cb8be8ada00dbdbb21f6d377506819de4cb24f47d456e0f",
+    "size": 1394,
+    "mtime": 1786791210.4027767
+  },
+  "src/nysi/nn/transformer.py": {
+    "hash": "40674cc1084f7957463660f0dbe0785c3a8b82aee64647f897781447a416ea88",
+    "size": 4944,
+    "mtime": 1786794963.3511307
+  },
+  "src/nysi/nn/transformer_stack.py": {
+    "hash": "1cfbf2f67ab5b863cc71e5bf5fe5174aa2ceffb62e35d2343f2faa8781e8862b",
+    "size": 4286,
+    "mtime": 1786794981.02123
+  },
+  "src/nysi/nn/__init__.py": {
+    "hash": "516aa44f3036b3e8006a0cc488b9c03e9e9626afe668b608e02f3fe362ec90d9",
+    "size": 1702,
+    "mtime": 1786794724.513899
+  },
+  "src/nysi/nn/__main__.py": {
+    "hash": "c02386335926524196583638ac3abc428c073b2b36b0c1716318b540642f485a",
+    "size": 13874,
+    "mtime": 1786794776.2720752
+  },
+  "src/nysi/tokenizer/bpe.py": {
+    "hash": "97b2c42cdcbd4c0e73e9fd704927affcb2a256681e1f31202cabd1e43c840231",
+    "size": 7551,
+    "mtime": 1786791148.784979
+  },
+  "src/nysi/tokenizer/special_tokens.py": {
+    "hash": "3c4129357521dfa977dff853407d48c98ae53ceebf939f9ca9376330eb5b778d",
+    "size": 529,
+    "mtime": 1786791041.9533634
+  },
+  "src/nysi/tokenizer/text.py": {
+    "hash": "86c994403fbafbc9c4effd9751bab7d3e7b4a178e9ebd00d2b69a0e89f5d8e0f",
+    "size": 2943,
+    "mtime": 1786791142.5527723
+  },
+  "src/nysi/tokenizer/vocabulary.py": {
+    "hash": "812d03bc7f4bd9ba8ca3a1f2cf5018fd193774299befc59533fac835deaf9631",
+    "size": 3740,
+    "mtime": 1786791137.7206132
+  },
+  "src/nysi/tokenizer/__init__.py": {
+    "hash": "5d432ce1cc328744ee9a69066c3e35442c00e5872a7c8e98712958f5d14a47cf",
+    "size": 353,
+    "mtime": 1786791059.4627216
+  },
+  "src/nysi/tokenizer/__main__.py": {
+    "hash": "3a6da69f276fa3a98fd566c7c652951f2d4051f3d2d9b383c1c3e1a387d9858e",
+    "size": 2333,
+    "mtime": 1786791152.5632372
+  },
+  "src/nysi/training/checkpoint.py": {
+    "hash": "d0e19e3613f978ad8cf63930b81b2d78c62182a9d93a5ea5fcd21d041fabcba0",
+    "size": 2353,
+    "mtime": 1786794742.5385087
+  },
+  "src/nysi/training/trainer.py": {
+    "hash": "01c0f20d7fb81a7d2ff069f6457d84e860bb58297bb55400aef12a2711f2f1c6",
+    "size": 3914,
+    "mtime": 1786794738.899546
+  },
+  "src/nysi/training/__init__.py": {
+    "hash": "05a1fc073a6a54665d908502ad46706aff7b264fc6e1e94a6c3b3cce74da724c",
+    "size": 207,
+    "mtime": 1786794735.4726071
+  },
+  "tests/test_foundation.py": {
+    "hash": "4103ecb4fa3b220a8f9e3dbcf3c11bf601f08e14b103314f699575f1dde087de",
+    "size": 1186,
+    "mtime": 1786790971.8277955
+  },
+  "tests/__init__.py": {
+    "hash": "523a3d6e4da8b5684757a39b43d25cb0d28012728baa2035b758c9852f956ec6",
+    "size": 30,
+    "mtime": 1786791073.376021
+  },
+  "tests/codebase/test_chunker.py": {
+    "hash": "c5aa3d247d3cd76368ea15fd211db59fe99ce864e815e4d46f4e489e478a22ba",
+    "size": 1265,
+    "mtime": 1786795267.6466355
+  },
+  "tests/codebase/test_context.py": {
+    "hash": "1634dd21543954b2c30476975f44542212bae9bef3308391b0e34edd88c432d4",
+    "size": 1321,
+    "mtime": 1786795279.6755545
+  },
+  "tests/codebase/test_incremental.py": {
+    "hash": "e661801e569f778e5be031c4d1702e387ac2bc94a8f88c7fa00d823ac9cdcb09",
+    "size": 2082,
+    "mtime": 1786795284.0359135
+  },
+  "tests/codebase/test_index.py": {
+    "hash": "7e40cd2476d68ee4ada3713606e8da7b7c3ba19fb82e245eb421aa976121fa02",
+    "size": 2663,
+    "mtime": 1786795271.8698769
+  },
+  "tests/codebase/test_languages.py": {
+    "hash": "595cc57d3b2566685ed1d3e3ff8c0606631df634e9c8bb10103f896f9b767bd3",
+    "size": 928,
+    "mtime": 1786795255.5891047
+  },
+  "tests/codebase/test_parser.py": {
+    "hash": "e76c3124fb0f814d3f827af5ce88f0dda002bb4a81eb824dab79f17cb9f8bcf0",
+    "size": 1741,
+    "mtime": 1786795263.62071
+  },
+  "tests/codebase/test_query.py": {
+    "hash": "979c1728d9d6c8bddb6d897c05388fdd2de6825afa7461bd99378bb74b9c18a7",
+    "size": 2241,
+    "mtime": 1786795289.6888962
+  },
+  "tests/codebase/test_repository.py": {
+    "hash": "89713ed068bc5d8bab2919456699fe671617b9aa017417c66b213736fe8ed8f7",
+    "size": 1957,
+    "mtime": 1786795259.6352708
+  },
+  "tests/codebase/test_retriever.py": {
+    "hash": "cacc9e9899ed1501a3755275b16e49c4e219270f5216fff40047930711d2051d",
+    "size": 1837,
+    "mtime": 1786795275.7392354
+  },
+  "tests/codebase/__init__.py": {
+    "hash": "0ee603a9130fb1a57e39120babe7c49336f4bd102d83650ab2442d1ea8548fc1",
+    "size": 56,
+    "mtime": 1786795251.9488995
+  },
+  "tests/data/test_dataset.py": {
+    "hash": "58b6ba310d24f840538c758b18081f3488f297936e81898857518cedc66501f4",
+    "size": 1846,
+    "mtime": 1786794755.1626453
+  },
+  "tests/inference/test_engine.py": {
+    "hash": "4f69b8ab65904e13e66008ee7538034dc7917096f6f802223b22f558ac6a4c05",
+    "size": 4520,
+    "mtime": 1786795039.6222503
+  },
+  "tests/inference/test_generation.py": {
+    "hash": "8526de1b98bd5a0f748fd6812db7aa33f343da226fcb98394ddcbb26bb18b8ab",
+    "size": 1153,
+    "mtime": 1786795034.4741817
+  },
+  "tests/inference/test_kv_cache.py": {
+    "hash": "9d8cef7c2916dc1bd4e3f34f94628922e7ab54251d7fad300a60ec5fa9887db3",
+    "size": 3525,
+    "mtime": 1786795030.2287884
+  },
+  "tests/inference/test_sampler.py": {
+    "hash": "bf601014c588f024bb5165100442251f1f65fa0e74c9b806573cbde901d67ea4",
+    "size": 5440,
+    "mtime": 1786795025.176548
+  },
+  "tests/inference/__init__.py": {
+    "hash": "cd94a58767fb491f7fc9de0ae620e855f413223a7846e2a2b568b1febf56f312",
+    "size": 60,
+    "mtime": 1786795047.1206713
+  },
+  "tests/nn/test_activations.py": {
+    "hash": "bbffa2bd4f3e51824d44de946ca74ebe13bdd975c9ffe85e431d082820c90045",
+    "size": 1524,
+    "mtime": 1786791265.5276213
+  },
+  "tests/nn/test_adamw.py": {
+    "hash": "2785ce4dbb0e56c87ab8f4096fc3343299c68af871228977612c93f245965756",
+    "size": 2865,
+    "mtime": 1786794746.4189322
+  },
+  "tests/nn/test_attention.py": {
+    "hash": "92879f48469769ed04c743a801dadb03fe9585fb0c402fce25d304aa1c1dcbd1",
+    "size": 9789,
+    "mtime": 1786793936.997273
+  },
+  "tests/nn/test_embeddings.py": {
+    "hash": "73526b3c05071664a0be8c8dfc98776e5f3a8a91ec3dbabfb75bbe8637046812",
+    "size": 5260,
+    "mtime": 1786791365.056386
+  },
+  "tests/nn/test_feed_forward.py": {
+    "hash": "e6c8fd3babb71c7c9a1463cacf6f595361b39a3f50db1a9f5c4e8eb09f829274",
+    "size": 8202,
+    "mtime": 1786794386.05074
+  },
+  "tests/nn/test_grad_check.py": {
+    "hash": "54fe716f18f2b784ea9c4a81e6641d01e11a61cacb9cd4acb266692f8a6a1ad9",
+    "size": 2092,
+    "mtime": 1786791273.4061425
+  },
+  "tests/nn/test_language_model.py": {
+    "hash": "fca765fb87700f21aaa048337fe94a504e034baf87eab72763ca8b3214ddd0b3",
+    "size": 8371,
+    "mtime": 1786794639.8262465
+  },
+  "tests/nn/test_layers.py": {
+    "hash": "a285dd214334686648a55b2e1ab90f8c70eb3285e1d4541c343683db434a861d",
+    "size": 1150,
+    "mtime": 1786791261.6369045
+  },
+  "tests/nn/test_lm_head.py": {
+    "hash": "5616ff808a2e3f9d99deee66b49f83245de3a8bb3658e06c7c0665bad2ab1570",
+    "size": 2572,
+    "mtime": 1786794619.0361059
+  },
+  "tests/nn/test_losses.py": {
+    "hash": "057d577e8d9547e49dfd1fbfbc8e86c56d201732ffeb55ab43655840ea0d5d97",
+    "size": 1221,
+    "mtime": 1786791269.436733
+  },
+  "tests/nn/test_multi_head_attention.py": {
+    "hash": "3aa0f1382fc59a56af377cb235666395e68c5ce4377f6405db6e97ba77d72bb2",
+    "size": 12116,
+    "mtime": 1786794070.2739449
+  },
+  "tests/nn/test_normalization.py": {
+    "hash": "ff833b97d14d083d371cb4d6c176831d20086b247926f5d9820fe484a6fe2b33",
+    "size": 6821,
+    "mtime": 1786794252.500267
+  },
+  "tests/nn/test_positional.py": {
+    "hash": "59e6632008f74d5431b84937a65a81b039fc862b8aabdd3f260f5cafe06faea2",
+    "size": 4561,
+    "mtime": 1786793808.748502
+  },
+  "tests/nn/test_scheduler.py": {
+    "hash": "04408984a9c651d8b1e1fac71c70c344fce0c3c1928848cc1bac5226fac4894d",
+    "size": 3131,
+    "mtime": 1786794751.0384023
+  },
+  "tests/nn/test_tensor.py": {
+    "hash": "6d9631eea0c698b41047c1bd620870beb1ec70b09ecfb8098b541e18755a8b9c",
+    "size": 818,
+    "mtime": 1786791256.3171875
+  },
+  "tests/nn/test_transformer.py": {
+    "hash": "a319de54dc74f4aac76faa56822cca9b87f60ad5263a0d30658c5b7e2a5c8d55",
+    "size": 7885,
+    "mtime": 1786794505.474546
+  },
+  "tests/nn/test_transformer_stack.py": {
+    "hash": "7d1c1814242a9b8e1277f79bc5e1829400a72a6b228c8150446789a083abdeed",
+    "size": 3714,
+    "mtime": 1786794613.8465464
+  },
+  "tests/nn/test_xor.py": {
+    "hash": "095dcfbc67114c9e1e31e82ec1eeb793fee57c54947728b5f7f28643bc0006f2",
+    "size": 1503,
+    "mtime": 1786791278.6104848
+  },
+  "tests/nn/__init__.py": {
+    "hash": "022cc93d5828d17451b69a0feae2e40c6ccbce515fa77fa5dcadce1368b37d76",
+    "size": 33,
+    "mtime": 1786791252.3478405
+  },
+  "tests/tokenizer/test_tokenizer.py": {
+    "hash": "92b00eb45afbc9b01dff9507a3e673a33e8393da8d3e6755cbe208cb23f26bd9",
+    "size": 5637,
+    "mtime": 1786791158.1025097
+  },
+  "tests/tokenizer/__init__.py": {
+    "hash": "ed2fe52a52e38063bcd4411813b6d0a8634dd454828117c60617dd1b1989a300",
+    "size": 40,
+    "mtime": 1786791077.1181543
+  },
+  "tests/training/test_checkpoint.py": {
+    "hash": "81853e0c6e779c075f215d4953d84258665ad90411f72d106d710435a5ee2763",
+    "size": 4289,
+    "mtime": 1786794765.8374372
+  },
+  "tests/training/test_trainer.py": {
+    "hash": "5f1dbe5d3e265dd8e4f29b0b16d392c78ae19de0a49b4ad40eead2854a261917",
+    "size": 4768,
+    "mtime": 1786794760.7983742
+  }
+}

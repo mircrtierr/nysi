@@ -1,5 +1,5 @@
 """
-Positional Encodings (Sinusoidal and Learned) for injecting token sequence order awareness.
+Positional Encodings (Sinusoidal, Learned, and Rotary RoPE) for injecting token sequence order awareness.
 """
 
 import numpy as np
@@ -41,7 +41,7 @@ class SinusoidalPositionalEncoding(Layer):
 
         self.pe: np.ndarray = pe
 
-    def forward(self, input_data: np.ndarray) -> np.ndarray:
+    def forward(self, input_data: np.ndarray, start_pos: int = 0) -> np.ndarray:
         """
         Forward pass adding positional encodings to token embedding input.
 
@@ -61,21 +61,19 @@ class SinusoidalPositionalEncoding(Layer):
                 f"Input embedding dimension {emb_dim} does not match layer dimension {self.embedding_dim}"
             )
 
-        if seq_len > self.max_len:
+        if start_pos + seq_len > self.max_len:
             raise ValueError(
-                f"Sequence length {seq_len} exceeds maximum sequence length max_len={self.max_len}"
+                f"Sequence position range [{start_pos}, {start_pos + seq_len}] exceeds maximum sequence length max_len={self.max_len}"
             )
 
+        pe_slice = self.pe[start_pos : start_pos + seq_len]
+
         if x.ndim == 2:
-            return x + self.pe[:seq_len]
+            return x + pe_slice
         else:  # 3D (batch_size, seq_len, embedding_dim)
-            return x + self.pe[:seq_len][np.newaxis, :, :]
+            return x + pe_slice[np.newaxis, :, :]
 
     def backward(self, grad_output: np.ndarray) -> np.ndarray:
-        """
-        Backward pass: Static sinusoidal encodings have no trainable parameters.
-        Gradient passes straight through to input: dL/dX = dL/dY.
-        """
         return np.asarray(grad_output, dtype=np.float64)
 
     def parameters(self) -> list[Tensor]:
@@ -96,7 +94,7 @@ class LearnedPositionalEncoding(Layer):
         self.last_seq_len: int | None = None
         self.last_ndim: int | None = None
 
-    def forward(self, input_data: np.ndarray) -> np.ndarray:
+    def forward(self, input_data: np.ndarray, start_pos: int = 0) -> np.ndarray:
         x = np.asarray(input_data, dtype=np.float64)
         if x.ndim not in (2, 3):
             raise ValueError(f"Expected 2D or 3D input array, got {x.ndim}D array of shape {x.shape}")
@@ -109,15 +107,15 @@ class LearnedPositionalEncoding(Layer):
                 f"Input embedding dimension {emb_dim} does not match layer dimension {self.embedding_dim}"
             )
 
-        if seq_len > self.max_len:
+        if start_pos + seq_len > self.max_len:
             raise ValueError(
-                f"Sequence length {seq_len} exceeds max_len={self.max_len}"
+                f"Sequence position range [{start_pos}, {start_pos + seq_len}] exceeds max_len={self.max_len}"
             )
 
         self.last_seq_len = seq_len
         self.last_ndim = x.ndim
 
-        pos_ids = np.arange(seq_len, dtype=np.int64)
+        pos_ids = np.arange(start_pos, start_pos + seq_len, dtype=np.int64)
         pos_embeddings = self.pe_table.forward(pos_ids)  # Shape: (seq_len, embedding_dim)
 
         if x.ndim == 2:
@@ -132,7 +130,6 @@ class LearnedPositionalEncoding(Layer):
         grad = np.asarray(grad_output, dtype=np.float64)
 
         if self.last_ndim == 3:
-            # Sum gradients across batch dimension for positional lookup table
             pos_grad = np.sum(grad, axis=0)
         else:
             pos_grad = grad
@@ -142,3 +139,67 @@ class LearnedPositionalEncoding(Layer):
 
     def parameters(self) -> list[Tensor]:
         return self.pe_table.parameters()
+
+
+class RotaryPositionalEmbedding(Layer):
+    """
+    Rotary Positional Embeddings (RoPE; Su et al., 2024 / Llama style):
+        Rotates query and key vectors in dimension pairs using position-dependent rotation matrices.
+
+    Formulas:
+        theta_i = base ^ (-2i / d)
+        m * theta_i in R^(max_len x d/2)
+        [x1, x2] -> [x1 * cos(m*theta) - x2 * sin(m*theta), x1 * sin(m*theta) + x2 * cos(m*theta)]
+    """
+
+    def __init__(self, dim: int, max_len: int = 2048, base: float = 10000.0) -> None:
+        if dim % 2 != 0:
+            raise ValueError(f"RoPE dimension must be even, got {dim}")
+        self.dim = dim
+        self.max_len = max_len
+        self.base = base
+
+        # Precompute frequencies
+        position = np.arange(max_len, dtype=np.float64)[:, np.newaxis]
+        inv_freq = 1.0 / (base ** (np.arange(0, dim, 2, dtype=np.float64) / dim))
+        idx_theta = position * inv_freq  # Shape: (max_len, dim / 2)
+
+        self.cos_cached = np.cos(idx_theta)  # Shape: (max_len, dim / 2)
+        self.sin_cached = np.sin(idx_theta)  # Shape: (max_len, dim / 2)
+
+    def forward(self, input_data: np.ndarray, start_pos: int = 0) -> np.ndarray:
+        """
+        Applies rotary embedding transformation to input query or key tensor.
+        """
+        x = np.asarray(input_data, dtype=np.float64)
+        seq_len = x.shape[-2]
+
+        if start_pos + seq_len > self.max_len:
+            raise ValueError(f"Sequence range exceeds max_len={self.max_len}")
+
+        cos = self.cos_cached[start_pos : start_pos + seq_len]
+        sin = self.sin_cached[start_pos : start_pos + seq_len]
+
+        if x.ndim == 3:
+            cos = cos[np.newaxis, :, :]
+            sin = sin[np.newaxis, :, :]
+        elif x.ndim == 4:
+            cos = cos[np.newaxis, np.newaxis, :, :]
+            sin = sin[np.newaxis, np.newaxis, :, :]
+
+        x1 = x[..., 0::2]
+        x2 = x[..., 1::2]
+
+        y1 = x1 * cos - x2 * sin
+        y2 = x1 * sin + x2 * cos
+
+        res = np.zeros_like(x)
+        res[..., 0::2] = y1
+        res[..., 1::2] = y2
+        return res
+
+    def backward(self, grad_output: np.ndarray) -> np.ndarray:
+        return np.asarray(grad_output, dtype=np.float64)
+
+    def parameters(self) -> list[Tensor]:
+        return []

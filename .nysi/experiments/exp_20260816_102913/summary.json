@@ -1,0 +1,13 @@
+{
+  "experiment_id": "exp_20260816_102913",
+  "timestamp": "2026-08-16 10:29:13",
+  "model_name": "NYSI_SFT_16d_1l",
+  "parameter_count": 10704,
+  "total_training_tokens": 260,
+  "final_training_loss": 5.659524949055562,
+  "final_validation_loss": null,
+  "final_perplexity": 287.0122647179892,
+  "tokens_per_second": 11934.414288215725,
+  "training_duration_sec": 0.021785736083984375,
+  "checkpoint_path": "C:\\Users\\Admin\\AppData\\Local\\Temp\\tmpysf8dma9\\ckpt_latest.pkl"
+}

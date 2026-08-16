@@ -1,30 +1,21 @@
 """
-Position-wise Feed-Forward Network (FFN) implementation from first principles.
+Position-wise Feed-Forward Network (Standard GELU FFN and SwiGLU FFN) implementations.
 """
 
 import numpy as np
-from nysi.nn.activations import GELU
+from nysi.nn.activations import GELU, SiLU
 from nysi.nn.layers import Layer, Linear
 from nysi.nn.tensor import Tensor
 
 
 class FeedForwardNetwork(Layer):
     """
-    Position-wise Feed-Forward Network (FFN):
+    Standard Position-wise Feed-Forward Network (FFN):
 
     Mathematical Architecture:
         Z1 = X * W1 + b1
         A1 = GELU(Z1)
         Y  = A1 * W2 + b2
-
-    Dimensions:
-        X  in R^(..., d_model)
-        W1 in R^(d_model x d_ff)
-        b1 in R^(d_ff)
-        W2 in R^(d_ff x d_model)
-        b2 in R^(d_model)
-
-        Output Y in R^(..., d_model) (preserves feature dimension)
     """
 
     def __init__(
@@ -53,38 +44,90 @@ class FeedForwardNetwork(Layer):
         self.linear2 = Linear(self.d_ff, d_model, seed=seed2)
 
     def forward(self, input_data: np.ndarray) -> np.ndarray:
-        """
-        Forward pass for Position-wise Feed-Forward Network.
-
-        Supports Shapes:
-            2D: (sequence_length, d_model) -> Output: (sequence_length, d_model)
-            3D: (batch_size, sequence_length, d_model) -> Output: (batch_size, sequence_length, d_model)
-        """
         x = np.asarray(input_data, dtype=np.float64)
-        if x.ndim not in (2, 3):
-            raise ValueError(f"Expected 2D or 3D input array, got {x.ndim}D array of shape {x.shape}")
-
-        if x.shape[-1] != self.d_model:
-            raise ValueError(
-                f"Input final dimension {x.shape[-1]} does not match d_model={self.d_model}"
-            )
-
         z1 = self.linear1.forward(x)
         a1 = self.gelu.forward(z1)
         y = self.linear2.forward(a1)
         return y
 
     def backward(self, grad_output: np.ndarray) -> np.ndarray:
-        """
-        Explicit manual backward pass propagating gradients through:
-        linear2 -> GELU -> linear1.
-        """
-        grad_output = np.asarray(grad_output, dtype=np.float64)
-        grad_a1 = self.linear2.backward(grad_output)
-        grad_z1 = self.gelu.backward(grad_a1)
-        grad_x = self.linear1.backward(grad_z1)
-        return grad_x
+        da1 = self.linear2.backward(grad_output)
+        dz1 = self.gelu.backward(da1)
+        dx = self.linear1.backward(dz1)
+        return dx
 
     def parameters(self) -> list[Tensor]:
-        """Exposes trainable parameters for linear1 (W1, b1) and linear2 (W2, b2)."""
         return self.linear1.parameters() + self.linear2.parameters()
+
+
+class SwiGLUFeedForwardNetwork(Layer):
+    """
+    SwiGLU Position-wise Feed-Forward Network (Shazeer, 2020 / Llama style):
+
+    Mathematical Architecture:
+        Z_gate = X * W_gate + b_gate
+        A_gate = Swish(Z_gate)
+        Z_up   = X * W_up + b_up
+        A_mid  = A_gate ⊙ Z_up
+        Y      = A_mid * W_down + b_down
+    """
+
+    def __init__(
+        self,
+        d_model: int,
+        d_ff: int | None = None,
+        seed: int | None = None,
+    ) -> None:
+        if d_model <= 0:
+            raise ValueError(f"d_model must be positive, got {d_model}")
+
+        # SwiGLU typically uses (2/3) * 4 * d_model hidden dimension
+        default_d_ff = int(2.0 / 3.0 * 4.0 * d_model)
+        resolved_d_ff = default_d_ff if d_ff is None else d_ff
+
+        self.d_model = d_model
+        self.d_ff = resolved_d_ff
+
+        s1 = seed if seed is None else seed
+        s2 = seed if seed is None else seed + 1
+        s3 = seed if seed is None else seed + 2
+
+        self.w_gate = Linear(d_model, self.d_ff, seed=s1)
+        self.swish = SiLU()
+        self.w_up = Linear(d_model, self.d_ff, seed=s2)
+        self.w_down = Linear(self.d_ff, d_model, seed=s3)
+
+        self.last_a_gate: np.ndarray | None = None
+        self.last_z_up: np.ndarray | None = None
+        self.last_a_mid: np.ndarray | None = None
+
+    def forward(self, input_data: np.ndarray) -> np.ndarray:
+        x = np.asarray(input_data, dtype=np.float64)
+        z_gate = self.w_gate.forward(x)
+        a_gate = self.swish.forward(z_gate)
+        z_up = self.w_up.forward(x)
+
+        a_mid = a_gate * z_up
+        y = self.w_down.forward(a_mid)
+
+        self.last_a_gate = a_gate
+        self.last_z_up = z_up
+        self.last_a_mid = a_mid
+        return y
+
+    def backward(self, grad_output: np.ndarray) -> np.ndarray:
+        if self.last_a_gate is None or self.last_z_up is None:
+            raise RuntimeError("Cannot perform backward pass before forward pass.")
+
+        da_mid = self.w_down.backward(grad_output)
+        da_gate = da_mid * self.last_z_up
+        dz_up = da_mid * self.last_a_gate
+
+        dz_gate = self.swish.backward(da_gate)
+        dx_gate = self.w_gate.backward(dz_gate)
+        dx_up = self.w_up.backward(dz_up)
+
+        return dx_gate + dx_up
+
+    def parameters(self) -> list[Tensor]:
+        return self.w_gate.parameters() + self.w_up.parameters() + self.w_down.parameters()

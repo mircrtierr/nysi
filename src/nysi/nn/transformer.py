@@ -1,7 +1,8 @@
 """
-Pre-LayerNorm Transformer Block implementation from first principles.
+Pre-LayerNorm Transformer Block implementation from first principles with KV-cache support.
 """
 
+from typing import Any
 import numpy as np
 from nysi.nn.feed_forward import FeedForwardNetwork
 from nysi.nn.layers import Layer
@@ -12,7 +13,7 @@ from nysi.nn.tensor import Tensor
 
 class TransformerBlock(Layer):
     """
-    Pre-LayerNorm Transformer Block:
+    Pre-LayerNorm Transformer Block with KV-Cache Support:
 
     Architecture Flow:
         Input X
@@ -21,7 +22,7 @@ class TransformerBlock(Layer):
       LayerNorm₁
            │
            ▼
-  Multi-Head Attention
+  Multi-Head Attention (with optional KV-Cache)
            │
            ▼
   Attention Residual: X₁ = X + Attention(LN₁(X))
@@ -34,12 +35,6 @@ class TransformerBlock(Layer):
            │
            ▼
   FFN Residual: Y = X₁ + FFN(LN₂(X₁))
-
-    Sublayers:
-        self.norm1     : LayerNorm(d_model)
-        self.attention : MultiHeadSelfAttention(d_model, num_heads, causal=causal)
-        self.norm2     : LayerNorm(d_model)
-        self.ffn       : FeedForwardNetwork(d_model, d_ff)
     """
 
     def __init__(
@@ -87,9 +82,15 @@ class TransformerBlock(Layer):
             seed=seed_ffn,
         )
 
-    def forward(self, input_data: np.ndarray) -> np.ndarray:
+    def forward(
+        self,
+        input_data: np.ndarray,
+        kv_cache: Any = None,
+        layer_idx: int = 0,
+        use_cache: bool = False,
+    ) -> np.ndarray:
         """
-        Forward pass for Pre-LayerNorm Transformer Block.
+        Forward pass for Pre-LayerNorm Transformer Block with optional KV-cache support.
 
         Supports Shapes:
             2D: (sequence_length, d_model) -> Output: (sequence_length, d_model)
@@ -104,9 +105,14 @@ class TransformerBlock(Layer):
                 f"Input final dimension {x.shape[-1]} does not match d_model={self.d_model}"
             )
 
-        # 1. Sub-Layer 1: Pre-LN Attention + Residual 1
+        # 1. Sub-Layer 1: Pre-LN Attention (with optional KV-Cache) + Residual 1
         norm1_out = self.norm1.forward(x)
-        attn_out = self.attention.forward(norm1_out)
+        attn_out = self.attention.forward(
+            norm1_out,
+            kv_cache=kv_cache,
+            layer_idx=layer_idx,
+            use_cache=use_cache,
+        )
         x1 = x + attn_out  # Residual Connection 1
 
         # 2. Sub-Layer 2: Pre-LN Feed-Forward + Residual 2
@@ -127,20 +133,18 @@ class TransformerBlock(Layer):
         grad_ffn_out = dy
         grad_norm2_out = self.ffn.backward(grad_ffn_out)
         grad_x1_norm = self.norm2.backward(grad_norm2_out)
-        grad_x1 = dy + grad_x1_norm  # Residual 2 gradient split (direct + norm2/ffn)
+        grad_x1 = dy + grad_x1_norm  # Residual 2 gradient split
 
         # 2. Backward through Sub-Layer 1 (Attention + Residual 1)
         grad_attn_out = grad_x1
         grad_norm1_out = self.attention.backward(grad_attn_out)
         grad_x_norm = self.norm1.backward(grad_norm1_out)
-        grad_x = grad_x1 + grad_x_norm  # Residual 1 gradient split (direct + norm1/attn)
+        grad_x = grad_x1 + grad_x_norm  # Residual 1 gradient split
 
         return grad_x
 
     def parameters(self) -> list[Tensor]:
-        """
-        Exposes all 18 trainable parameter Tensors from norm1, attention, norm2, and ffn.
-        """
+        """Exposes all trainable parameter Tensors from norm1, attention, norm2, and ffn."""
         return (
             self.norm1.parameters()
             + self.attention.parameters()

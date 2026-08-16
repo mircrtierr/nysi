@@ -1,7 +1,9 @@
 """
-Complete Transformer Language Model architecture implementation from first principles.
+Complete Transformer Language Model architecture implementation from first principles
+with KV-cache and optional Weight Tying support.
 """
 
+from typing import Any
 import numpy as np
 from nysi.nn.embeddings import Embedding
 from nysi.nn.layers import Layer
@@ -13,7 +15,7 @@ from nysi.nn.transformer_stack import TransformerStack
 
 class TransformerLanguageModel(Layer):
     """
-    Complete Transformer Language Model:
+    Complete Transformer Language Model with KV-Cache and optional Weight Tying Support:
 
     Architecture Flow:
         Token IDs [B, N] or [N]
@@ -22,13 +24,13 @@ class TransformerLanguageModel(Layer):
      Token Embedding [B, N, d_model]
            │
            ▼
-    Sinusoidal Positional Encoding [B, N, d_model]
+    Sinusoidal Positional Encoding [B, N, d_model] (start_pos aware)
            │
            ▼
-    TransformerStack (L Blocks + Final LN) [B, N, d_model]
+    TransformerStack (L Blocks + Final LN) [B, N, d_model] (with optional KV-Cache)
            │
            ▼
-    LanguageModelHead (Vocabulary Projection) [B, N, vocab_size]
+    LanguageModelHead (Vocabulary Projection) [B, N, vocab_size] (Optional weight tying: W_vocab = W_embedding^T)
            │
            ▼
       Vocabulary Logits [B, N, vocab_size]
@@ -43,8 +45,10 @@ class TransformerLanguageModel(Layer):
         d_ff: int | None = None,
         max_len: int = 512,
         causal: bool = True,
+        tie_embeddings: bool = False,
         seed: int | None = None,
     ) -> None:
+        super().__init__()
         if vocab_size <= 0:
             raise ValueError(f"vocab_size must be positive, got {vocab_size}")
         if d_model <= 0:
@@ -73,6 +77,7 @@ class TransformerLanguageModel(Layer):
         self.d_ff = resolved_d_ff
         self.max_len = max_len
         self.causal = causal
+        self.tie_embeddings = tie_embeddings
 
         seed_emb = seed if seed is None else seed
         seed_stack = seed if seed is None else seed + 100
@@ -101,14 +106,28 @@ class TransformerLanguageModel(Layer):
             seed=seed_head,
         )
 
-    def forward(self, input_data: np.ndarray) -> np.ndarray:
+        if self.tie_embeddings:
+            # Share parameter data array between embedding and head weight transpose
+            self.sync_tied_weights()
+
+    def sync_tied_weights(self) -> None:
+        """Syncs tied weights from embedding matrix to vocabulary projection matrix."""
+        if self.tie_embeddings:
+            self.lm_head.proj.weights.data = self.embedding.weight.data.T
+
+    def forward(
+        self,
+        input_data: np.ndarray,
+        kv_cache: Any = None,
+        use_cache: bool = False,
+        start_pos: int = 0,
+    ) -> np.ndarray:
         """
         Forward pass converting integer token IDs into vocabulary logits.
-
-        Supports Shapes:
-            1D Token IDs: (sequence_length,) -> Output Logits: (sequence_length, vocab_size)
-            2D Token IDs: (batch_size, sequence_length) -> Output Logits: (batch_size, sequence_length, vocab_size)
         """
+        if self.tie_embeddings:
+            self.sync_tied_weights()
+
         token_ids = np.asarray(input_data, dtype=int)
         if token_ids.ndim not in (1, 2):
             raise ValueError(f"Expected 1D or 2D token IDs array, got {token_ids.ndim}D array of shape {token_ids.shape}")
@@ -119,19 +138,19 @@ class TransformerLanguageModel(Layer):
             )
 
         seq_len = token_ids.shape[-1]
-        if seq_len > self.max_len:
+        if start_pos + seq_len > self.max_len:
             raise ValueError(
-                f"Sequence length {seq_len} exceeds max_len={self.max_len}"
+                f"Sequence position range [{start_pos}, {start_pos + seq_len}] exceeds max_len={self.max_len}"
             )
 
         # 1. Token Embedding lookup
         e = self.embedding.forward(token_ids)
 
-        # 2. Sinusoidal Positional Encoding addition
-        p = self.positional.forward(e)
+        # 2. Sinusoidal Positional Encoding addition (start_pos aware)
+        p = self.positional.forward(e, start_pos=start_pos)
 
-        # 3. Transformer Stack (L Pre-LN Blocks + Final LN)
-        h = self.stack.forward(p)
+        # 3. Transformer Stack (L Pre-LN Blocks + Final LN) with optional KV-cache
+        h = self.stack.forward(p, kv_cache=kv_cache, use_cache=use_cache)
 
         # 4. Language Model Head vocabulary projection
         logits = self.lm_head.forward(h)
@@ -142,16 +161,34 @@ class TransformerLanguageModel(Layer):
         """
         Explicit manual backward pass propagating gradients through:
         LanguageModelHead -> TransformerStack -> Positional Encoding -> Token Embedding.
+        Accumulates vocabulary projection gradients into embedding.weight.grad if weight tying is enabled.
         """
         grad_logits = np.asarray(grad_output, dtype=np.float64)
         grad_h = self.lm_head.backward(grad_logits)
         grad_p = self.stack.backward(grad_h)
         grad_e = self.positional.backward(grad_p)
         grad_tokens = self.embedding.backward(grad_e)
+
+        if self.tie_embeddings:
+            # Accumulate transposed projection gradient into embedding weight gradient
+            head_weight_grad = self.lm_head.proj.weights.grad  # Shape: (d_model, vocab_size)
+            if head_weight_grad is not None:
+                if self.embedding.weight.grad is None:
+                    self.embedding.weight.grad = head_weight_grad.T.copy()
+                else:
+                    self.embedding.weight.grad += head_weight_grad.T
+
         return grad_tokens
 
     def parameters(self) -> list[Tensor]:
         """Returns deterministic list of all trainable parameter Tensors without duplicates."""
+        if self.tie_embeddings:
+            # Exclude lm_head.proj.weights to prevent duplicate optimizer updates
+            return (
+                self.embedding.parameters()
+                + self.stack.parameters()
+                + [self.lm_head.proj.bias]
+            )
         return (
             self.embedding.parameters()
             + self.stack.parameters()
